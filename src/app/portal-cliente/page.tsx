@@ -98,8 +98,8 @@ export default function PortalClientePage() {
           // Ignorar error si el recurso ya no existe
         }
 
-        // Abrir URL en nueva pestaña
-        window.open(downloadUrl, '_blank');
+        // Redirigir al recurso (funciona mejor en móviles que window.open)
+        window.location.href = downloadUrl;
       } else {
         alert('No se pudo obtener el enlace de descarga. Contacta a soporte.');
       }
@@ -198,7 +198,7 @@ export default function PortalClientePage() {
                             {purchase.amount === 0 ? (
                               <span className="text-green-600">GRATIS</span>
                             ) : (
-                              formatPrice(purchase.amount / 100)
+                              formatPrice(purchase.amount)
                             )}
                           </p>
                           <span

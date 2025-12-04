@@ -69,8 +69,8 @@ export default function ResourceSuccessPage() {
       resource_id: resource.id,
     });
 
-    // Abrir URL del recurso en nueva pestaña
-    window.open(resource.resource_url, '_blank');
+    // Redirigir al recurso (funciona mejor en móviles que window.open)
+    window.location.href = resource.resource_url;
   };
 
   if (loading) {
@@ -173,12 +173,6 @@ export default function ResourceSuccessPage() {
                 <span className="text-gray-600">ID de Transacción:</span>
                 <span className="font-mono text-xs">{purchase.id}</span>
               </div>
-            </div>
-
-            <div className="mt-6 p-4 bg-blue-50 rounded-lg">
-              <p className="text-sm text-blue-800">
-                📧 Hemos enviado el enlace de descarga a tu correo electrónico. Revisa tu bandeja de entrada.
-              </p>
             </div>
           </CardContent>
         </Card>

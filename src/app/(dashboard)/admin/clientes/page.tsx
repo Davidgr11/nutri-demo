@@ -62,7 +62,7 @@ export default function ClientsPage() {
       // Agrupar compras por cliente y calcular totales
       const clientsWithStats = clientsData.map((client) => {
         const clientPurchases = purchasesData?.filter((p) => p.client_id === client.id) || [];
-        const totalSpent = clientPurchases.reduce((sum, p) => sum + (p.amount / 100), 0);
+        const totalSpent = clientPurchases.reduce((sum, p) => sum + p.amount, 0);
 
         return {
           ...client,
@@ -74,7 +74,7 @@ export default function ClientsPage() {
       setClients(clientsWithStats);
 
       // Calcular ingresos totales
-      const total = purchasesData?.reduce((sum, p) => sum + (p.amount / 100), 0) || 0;
+      const total = purchasesData?.reduce((sum, p) => sum + p.amount, 0) || 0;
       setTotalRevenue(total);
     } catch (error) {
       console.error('Error:', error);
@@ -316,7 +316,7 @@ export default function ClientsPage() {
                               </div>
                               <div className="text-right">
                                 <p className="font-bold text-sm">
-                                  {formatPrice(purchase.amount / 100)}
+                                  {formatPrice(purchase.amount)}
                                 </p>
                                 <span
                                   className={`text-xs px-2 py-1 rounded-full ${

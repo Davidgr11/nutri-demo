@@ -175,8 +175,8 @@ export default function ResourceCheckoutPage() {
       resource_id: resource.id,
     });
 
-    // Abrir URL del recurso en nueva pestaña
-    window.open(resource.resource_url, '_blank');
+    // Redirigir al recurso (funciona mejor en móviles que window.open)
+    window.location.href = resource.resource_url;
   };
 
   const getResourceIcon = (type: string) => {

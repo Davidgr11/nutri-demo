@@ -401,25 +401,63 @@ CREATE POLICY "Public can view active promotions"
 -- --------------------------------------------
 ALTER TABLE clients ENABLE ROW LEVEL SECURITY;
 
+-- Authenticated users can manage their own clients
 DROP POLICY IF EXISTS "Users can manage own clients" ON clients;
 CREATE POLICY "Users can manage own clients"
   ON clients FOR ALL
+  TO authenticated
   USING (tenant_id = (SELECT tenant_id FROM user_profiles WHERE id = auth.uid()));
+
+-- ⚠️ IMPORTANT: Anon users need SELECT, INSERT, UPDATE for checkout (upsert)
+DROP POLICY IF EXISTS "Enable select for anon users" ON clients;
+CREATE POLICY "Enable select for anon users"
+  ON clients FOR SELECT
+  TO anon
+  USING (true);
+
+DROP POLICY IF EXISTS "Enable insert for anon users" ON clients;
+CREATE POLICY "Enable insert for anon users"
+  ON clients FOR INSERT
+  TO anon
+  WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Enable update for anon users" ON clients;
+CREATE POLICY "Enable update for anon users"
+  ON clients FOR UPDATE
+  TO anon
+  USING (true)
+  WITH CHECK (true);
 
 -- --------------------------------------------
 -- purchases
 -- --------------------------------------------
 ALTER TABLE purchases ENABLE ROW LEVEL SECURITY;
 
-DROP POLICY IF EXISTS "Users can view own purchases" ON purchases;
-CREATE POLICY "Users can view own purchases"
+-- Authenticated users (nutritionists) can view their own purchases
+DROP POLICY IF EXISTS "Enable select for authenticated users" ON purchases;
+CREATE POLICY "Enable select for authenticated users"
   ON purchases FOR SELECT
+  TO authenticated
   USING (tenant_id = (SELECT tenant_id FROM user_profiles WHERE id = auth.uid()));
 
-DROP POLICY IF EXISTS "Users can insert purchases" ON purchases;
-CREATE POLICY "Users can insert purchases"
+DROP POLICY IF EXISTS "Enable insert for authenticated users" ON purchases;
+CREATE POLICY "Enable insert for authenticated users"
   ON purchases FOR INSERT
-  WITH CHECK (tenant_id = (SELECT tenant_id FROM user_profiles WHERE id = auth.uid()));
+  TO authenticated
+  WITH CHECK (true);
+
+-- ⚠️ IMPORTANT: Anon users need SELECT and INSERT for checkout and portal-cliente
+DROP POLICY IF EXISTS "Enable select for anon users" ON purchases;
+CREATE POLICY "Enable select for anon users"
+  ON purchases FOR SELECT
+  TO anon
+  USING (true);
+
+DROP POLICY IF EXISTS "Enable insert for anon users" ON purchases;
+CREATE POLICY "Enable insert for anon users"
+  ON purchases FOR INSERT
+  TO anon
+  WITH CHECK (true);
 
 -- --------------------------------------------
 -- blog_posts
@@ -677,6 +715,15 @@ CREATE POLICY "Users can delete own images"
 ON storage.objects FOR DELETE
 TO authenticated
 USING (bucket_id IN ('profile-images', 'client-images', 'blog-images', 'resource-thumbnails'));
+
+-- ============================================
+-- GRANT PERMISSIONS FOR ANON ROLE
+-- ============================================
+-- These are necessary for public checkout and portal-cliente features
+
+GRANT USAGE ON SCHEMA public TO anon;
+GRANT SELECT, INSERT, UPDATE ON clients TO anon;
+GRANT SELECT, INSERT ON purchases TO anon;
 
 -- ============================================
 -- ÍNDICES DE RENDIMIENTO

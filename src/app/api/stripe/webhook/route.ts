@@ -102,6 +102,27 @@ export async function POST(request: NextRequest) {
         client = newClient;
       }
 
+      // ⚠️ IMPORTANTE: Validar que amount_total existe
+      const amountTotal = session.amount_total;
+
+      // Log detallado para debugging
+      console.log('💰 Stripe Webhook - Payment Details:', {
+        session_id: session.id,
+        amount_total: session.amount_total,
+        amount_subtotal: session.amount_subtotal,
+        payment_status: session.payment_status,
+        status: session.status,
+        currency: session.currency,
+      });
+
+      if (!amountTotal || amountTotal === 0) {
+        console.error('⚠️ WARNING: amount_total is 0 or undefined!', {
+          session_id: session.id,
+          amount_total: session.amount_total,
+          payment_status: session.payment_status,
+        });
+      }
+
       // Registrar compra
       const { error: purchaseError } = await supabase.from('purchases').insert({
         tenant_id,
@@ -109,11 +130,11 @@ export async function POST(request: NextRequest) {
         item_type: item_type as 'service' | 'resource',
         item_id,
         item_name,
-        amount: session.amount_total || 0,
+        amount: amountTotal || 0, // En centavos
         stripe_payment_id: session.payment_intent as string,
         stripe_checkout_id: session.id,
         status: 'completed',
-        resource_url: resource_url || null, // Guardar URL del recurso si existe
+        resource_url: resource_url || null,
         metadata: {
           customer_email: clientEmail,
           customer_name: clientName,
@@ -128,11 +149,12 @@ export async function POST(request: NextRequest) {
         throw purchaseError;
       }
 
-      console.log('Purchase recorded successfully:', {
+      console.log('✅ Purchase recorded successfully:', {
         client_email: client.email,
         client_name: client.name,
         item_name,
-        amount: session.amount_total,
+        amount_in_cents: amountTotal,
+        amount_in_currency: amountTotal ? (amountTotal / 100) : 0,
       });
     } catch (error) {
       console.error('Error processing webhook:', error);
